@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nuovo Prodotto - Gestione Magazzino{% endblock %}
+
+{% block body %}
+<div style="max-width: 600px; margin: 40px auto; font-family: sans-serif;">
+    <h1>Aggiungi Nuovo Prodotto</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+
+    <br>
+    <a href="{{ path('app_magazzino') }}">← Torna al magazzino</a>
+</div>
+{% endblock %}

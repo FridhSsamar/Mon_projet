@@ -2,34 +2,67 @@
 
 namespace App\Controller;
 
+use App\Entity\Prodotto;
+use App\Form\ProdottoType;
 use App\Repository\ProdottoRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class MagazzinoController extends AbstractController
+class MagazzinoController extends AbstractController
 {
     #[Route('/magazzino', name: 'app_magazzino')]
-    public function index(ProdottoRepository $prodottoRepository): Response
+public function index(ProdottoRepository $prodottoRepository): Response
+{
+    $prodotti = $prodottoRepository->findAll();
+
+    $disponibili = 0;
+    $scortaBassa = 0;
+    $esauriti = 0;
+    $valoreTotale = 0;
+
+    foreach ($prodotti as $prodotto) {
+        $quantita = $prodotto->getQuantita() ?? 0;
+        $prezzo = (float) ($prodotto->getPrezzo() ?? 0);
+        $valoreTotale += $quantita * $prezzo;
+
+        if ($quantita === 0) {
+            $esauriti++;
+        } elseif ($quantita < 10) {
+            $scortaBassa++;
+        } else {
+            $disponibili++;
+        }
+    }
+
+    return $this->render('magazzino/index.html.twig', [
+        'prodotti' => $prodotti,
+        'disponibili' => $disponibili,
+        'scortaBassa' => $scortaBassa,
+        'esauriti' => $esauriti,
+        'valoreTotale' => $valoreTotale,
+    ]);
+}
+ 
+
+    #[Route('/magazzino/nuovo', name: 'app_magazzino_nuovo')]
+    public function nuovo(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $prodotti = $prodottoRepository->findAll();
+        $prodotto = new Prodotto();
+        $form = $this->createForm(ProdottoType::class, $prodotto);
+        $form->handleRequest($request);
 
-        $disponibili = count(array_filter($prodotti, fn($p) => ($p->getQuantita() ?? 0) >= 10));
-        $scortaBassa = count(array_filter($prodotti, fn($p) => ($p->getQuantita() ?? 0) > 0 && ($p->getQuantita() ?? 0) < 10));
-        $esauriti = count(array_filter($prodotti, fn($p) => ($p->getQuantita() ?? 0) === 0));
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($prodotto);
+            $entityManager->flush();
 
-        $valoreTotale = array_reduce(
-            $prodotti,
-            fn(float $carry, $p): float => $carry + (($p->getQuantita() ?? 0) * ($p->getPrezzo() ?? 0.0)),
-            0.0
-        );
+            return $this->redirectToRoute('app_magazzino');
+        }
 
-        return $this->render('magazzino/index.html.twig', [
-            'prodotti' => $prodotti,
-            'disponibili' => $disponibili,
-            'scortaBassa' => $scortaBassa,
-            'esauriti' => $esauriti,
-            'valoreTotale' => $valoreTotale,
+        return $this->render('magazzino/nuovo.html.twig', [
+            'form' => $form,
         ]);
     }
 }

@@ -13,17 +13,17 @@ class Prodotto
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100)]
     private ?string $sku = null;
 
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(length: 255)]
     private ?string $nome = null;
 
     #[ORM\Column]
     private ?int $quantita = null;
 
-    #[ORM\Column]
-    private ?float $prezzo = null;
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    private ?string $prezzo = null;
 
     public function getId(): ?int
     {
@@ -66,12 +66,12 @@ class Prodotto
         return $this;
     }
 
-    public function getPrezzo(): ?float
+    public function getPrezzo(): ?string
     {
         return $this->prezzo;
     }
 
-    public function setPrezzo(float $prezzo): static
+    public function setPrezzo(string $prezzo): static
     {
         $this->prezzo = $prezzo;
 
