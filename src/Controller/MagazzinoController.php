@@ -9,6 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class MagazzinoController extends AbstractController
 {
    #[Route('/magazzino', name: 'app_magazzino')]
+    #[Route('/magazzino', name: 'app_magazzino')]
     public function index(): Response
     {
         $prodotti = [
@@ -17,9 +18,16 @@ final class MagazzinoController extends AbstractController
             ['sku' => 'SKU-003', 'nome' => 'Mouse Wireless', 'quantita' => 0, 'prezzo' => 24.50],
         ];
 
+        $disponibili = count(array_filter($prodotti, fn($p) => $p['quantita'] >= 10));
+        $scortaBassa = count(array_filter($prodotti, fn($p) => $p['quantita'] > 0 && $p['quantita'] < 10));
+        $esauriti = count(array_filter($prodotti, fn($p) => $p['quantita'] === 0));
+
         return $this->render('magazzino/index.html.twig', [
             'controller_name' => 'MagazzinoController',
             'prodotti' => $prodotti,
+            'disponibili' => $disponibili,
+            'scorta_bassa' => $scortaBassa,
+            'esauriti' => $esauriti,
         ]);
     }
 }

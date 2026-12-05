@@ -15,7 +15,11 @@
 <div class="magazzino-box">
     <h1>Mini Gestionale Magazzino</h1>
     <p>Controller attivo: <strong>{{ controller_name }}</strong> | Totale articoli: <strong>{{ prodotti|length }}</strong></p>
-
+<p>
+        Disponibili: <strong>{{ disponibili }}</strong> |
+        Scorta bassa: <strong class="basso">{{ scorta_bassa }}</strong> |
+        Esauriti: <strong class="esaurito">{{ esauriti }}</strong>
+    </p>
     <table>
         <thead>
             <tr>
