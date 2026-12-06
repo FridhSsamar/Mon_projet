@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\ProdottoRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
 
 #[ORM\Entity(repositoryClass: ProdottoRepository::class)]
 class Prodotto
@@ -13,17 +15,21 @@ class Prodotto
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
-    private ?string $sku = null;
+   #[Assert\NotBlank(message: 'Il codice SKU è obbligatorio.')]
+#[Assert\Length(max: 50, maxMessage: 'Il codice SKU non può superare {{ limit }} caratteri.')]
+private ?string $sku = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $nome = null;
+   #[Assert\NotBlank(message: 'Il nome del prodotto è obbligatorio.')]
+#[Assert\Length(min: 2, max: 120, minMessage: 'Il nome deve avere almeno {{ limit }} caratteri.')]
+private ?string $nome = null;
 
-    #[ORM\Column]
-    private ?int $quantita = null;
+#[Assert\NotNull(message: 'La quantità è obbligatoria.')]
+#[Assert\PositiveOrZero(message: 'La quantità non può essere negativa.')]
+private ?int $quantita = null;
 
-    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
-    private ?string $prezzo = null;
+   #[Assert\NotNull(message: 'Il prezzo è obbligatorio.')]
+#[Assert\Positive(message: 'Il prezzo deve essere maggiore di zero.')]
+private ?string $prezzo = null;
 
     public function getId(): ?int
     {
