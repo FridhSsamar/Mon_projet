@@ -82,4 +82,15 @@ public function modifica(Prodotto $prodotto, Request $request, EntityManagerInte
         'prodotto' => $prodotto,
     ]);
 }
+#[Route('/magazzino/{id}/elimina', name: 'app_magazzino_elimina', methods: ['POST'])]
+public function elimina(Prodotto $prodotto, Request $request, EntityManagerInterface $entityManager): Response
+{
+    if ($this->isCsrfTokenValid('elimina' . $prodotto->getId(), $request->request->getString('_token'))) {
+        $entityManager->remove($prodotto);
+        $entityManager->flush();
+    }
+
+    return $this->redirectToRoute('app_magazzino');
+}
+
 }
