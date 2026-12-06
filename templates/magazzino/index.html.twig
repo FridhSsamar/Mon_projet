@@ -1,53 +1,222 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Magazzino - Mini Inventory{% endblock %}
+{% block title %}Gestione Magazzino - Mini Inventory{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --bg: #faf6f2;
+            --card: #ffffff;
+            --text: #2b2118;
+            --muted: #6e5d4f;
+            --border: #e6dcd2;
+            --accent: #8b4513;
+            --accent-hover: #6f350d;
+            --ok-bg: #e7f6ec;
+            --ok-text: #1b6b3a;
+            --warn-bg: #fff4e0;
+            --warn-text: #9a5b00;
+            --out-bg: #fdeaea;
+            --out-text: #a62626;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(43, 33, 24, 0.04);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 6px rgba(43, 33, 24, 0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f4ece4;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fdfaf7;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-ok {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .badge-warn {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .badge-out {
+            background: var(--out-bg);
+            color: var(--out-text);
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-    <h1>Gestione Magazzino</h1>
+    <div class="container">
+        <div class="header">
+            <h1>Gestione Magazzino</h1>
+            <a href="{{ path('app_magazzino_nuovo') }}" class="btn-primary">+ Nuovo prodotto</a>
+        </div>
 
-    <ul>
-        <li>Disponibili: {{ disponibili }}</li>
-        <li>Scorta bassa: {{ scortaBassa }}</li>
-        <li>Esauriti: {{ esauriti }}</li>
-        <li>Valore totale magazzino: {{ valoreTotale|number_format(2, '.', ',') }} €</li>
-    </ul>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Disponibili</div>
+                <div class="stat-value">{{ disponibili|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Scorta bassa</div>
+                <div class="stat-value">{{ scortaBassa|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Esauriti</div>
+                <div class="stat-value">{{ esauriti|default(0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Valore totale magazzino</div>
+                <div class="stat-value">{{ (valoreTotale|default(0))|number_format(2, ',', '.') }} €</div>
+            </div>
+        </div>
 
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>SKU</th>
-                <th>Nome</th>
-                <th>Quantità</th>
-                <th>Prezzo unitario</th>
-                <th>Valore riga</th>
-                <th>Stato</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for prodotto in prodotti %}
-                {% set q = prodotto.quantita ?? 0 %}
-                {% set p = prodotto.prezzo ?? 0 %}
-                <tr>
-                    <td>{{ prodotto.sku }}</td>
-                    <td>{{ prodotto.nome }}</td>
-                    <td>{{ q }}</td>
-                    <td>{{ p|number_format(2, '.', ',') }} €</td>
-                    <td>{{ (q * p)|number_format(2, '.', ',') }} €</td>
-                    <td>
-                        {% if q == 0 %}
-                            Out of Stock
-                        {% elseif q < 10 %}
-                            Low Stock
-                        {% else %}
-                            Available
-                        {% endif %}
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="6">Nessun prodotto presente nel magazzino.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nome</th>
+                        <th>Quantità</th>
+                        <th>Prezzo unitario</th>
+                        <th>Valore riga</th>
+                        <th>Stato</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prodotto in prodotti %}
+                        {% set q = prodotto.quantita ?? 0 %}
+                        {% set p = prodotto.prezzo ?? 0 %}
+                        <tr>
+                            <td>{{ prodotto.sku }}</td>
+                            <td>{{ prodotto.nome }}</td>
+                            <td>{{ q }}</td>
+                            <td>{{ p|number_format(2, ',', '.') }} €</td>
+                            <td>{{ (q * p)|number_format(2, ',', '.') }} €</td>
+                            <td>
+                                {% if q == 0 %}
+                                    <span class="badge badge-out">Out of Stock</span>
+                                {% elseif q < 10 %}
+                                    <span class="badge badge-warn">Low Stock</span>
+                                {% else %}
+                                    <span class="badge badge-ok">Available</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty-msg">Nessun prodotto presente nel magazzino.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}

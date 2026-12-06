@@ -1,16 +1,132 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nuovo Prodotto - Gestione Magazzino{% endblock %}
+{% block title %}Nuovo Prodotto - Mini Inventory{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --bg: #faf6f2;
+            --card: #ffffff;
+            --text: #2b2118;
+            --muted: #6e5d4f;
+            --border: #e6dcd2;
+            --accent: #8b4513;
+            --accent-hover: #6f350d;
+            --input-bg: #fcfaf8;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background-color: #ffffff;
+            color: var(--text);
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            background-color: #f4ece4;
+        }
+
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(43, 33, 24, 0.05);
+        }
+
+        .form-card > div {
+            margin-bottom: 16px;
+        }
+
+        .form-card label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .form-card input,
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .form-card input:focus,
+        .form-card select:focus,
+        .form-card textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-card button[type="submit"] {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .form-card button[type="submit"]:hover {
+            background-color: var(--accent-hover);
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<div style="max-width: 600px; margin: 40px auto; font-family: sans-serif;">
-    <h1>Aggiungi Nuovo Prodotto</h1>
+    <div class="container">
+        <div class="header">
+            <h1>Nuovo Prodotto</h1>
+            <a href="{{ path('app_magazzino') }}" class="btn-back">← Torna al magazzino</a>
+        </div>
 
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-    {{ form_end(form) }}
-
-    <br>
-    <a href="{{ path('app_magazzino') }}">← Torna al magazzino</a>
-</div>
+        <div class="form-card">
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+            {{ form_end(form) }}
+        </div>
+    </div>
 {% endblock %}
