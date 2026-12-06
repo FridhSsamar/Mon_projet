@@ -149,6 +149,22 @@
             color: var(--muted);
             padding: 24px;
         }
+        .btn-edit {
+    display: inline-block;
+    background-color: #ffffff;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-edit:hover {
+    background-color: var(--accent);
+    color: #ffffff;
+}
     </style>
 {% endblock %}
 
@@ -188,6 +204,7 @@
                         <th>Prezzo unitario</th>
                         <th>Valore riga</th>
                         <th>Stato</th>
+                        <th>Azioni</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -209,6 +226,9 @@
                                     <span class="badge badge-ok">Available</span>
                                 {% endif %}
                             </td>
+                            <td>
+                             <a href="{{ path('app_magazzino_modifica', {id: prodotto.id}) }}" class="btn-edit">Modifica</a>
+                             </td>
                         </tr>
                     {% else %}
                         <tr>

@@ -65,4 +65,21 @@ public function index(ProdottoRepository $prodottoRepository): Response
             'form' => $form,
         ]);
     }
+    #[Route('/magazzino/{id}/modifica', name: 'app_magazzino_modifica')]
+public function modifica(Prodotto $prodotto, Request $request, EntityManagerInterface $entityManager): Response
+{
+    $form = $this->createForm(ProdottoType::class, $prodotto);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_magazzino');
+    }
+
+    return $this->render('magazzino/modifica.html.twig', [
+        'form' => $form,
+        'prodotto' => $prodotto,
+    ]);
+}
 }
