@@ -209,7 +209,29 @@
                 <div class="stat-value">{{ (valoreTotale|default(0))|number_format(2, ',', '.') }} €</div>
             </div>
         </div>
+<form method="get" action="{{ path('app_magazzino') }}" class="mb-3 d-flex gap-2 flex-wrap">
+    <input
+        type="text"
+        name="q"
+        value="{{ app.request.query.get('q') }}"
+        placeholder="Cerca per nome o SKU..."
+        class="form-control"
+        style="max-width: 280px;"
+    >
 
+    <select name="stato" class="form-select" style="max-width: 220px;">
+        <option value="">Tutti gli stati</option>
+        <option value="disponibili" {{ app.request.query.get('stato') == 'disponibili' ? 'selected' : '' }}>Disponibili (≥ 10)</option>
+        <option value="scorta_bassa" {{ app.request.query.get('stato') == 'scorta_bassa' ? 'selected' : '' }}>Scorta bassa (1–9)</option>
+        <option value="esauriti" {{ app.request.query.get('stato') == 'esauriti' ? 'selected' : '' }}>Esauriti (0)</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filtra</button>
+
+    {% if app.request.query.get('q') or app.request.query.get('stato') %}
+        <a href="{{ path('app_magazzino') }}" class="btn btn-outline-secondary">Reset</a>
+    {% endif %}
+</form>
         <div class="table-wrap">
             <table>
                 <thead>

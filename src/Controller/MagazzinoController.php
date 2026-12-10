@@ -13,17 +13,19 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MagazzinoController extends AbstractController
 {
-    #[Route('/magazzino', name: 'app_magazzino')]
-    public function index(ProdottoRepository $prodottoRepository): Response
+   #[Route('/magazzino', name: 'app_magazzino')]
+    public function index(Request $request, ProdottoRepository $prodottoRepository): Response
     {
-        $prodotti = $prodottoRepository->findAll();
+        $q = trim((string) $request->query->get('q', ''));
+        $stato = trim((string) $request->query->get('stato', ''));
+        $allProdotti = $prodottoRepository->findAll();
 
         $disponibili = 0;
         $scortaBassa = 0;
         $esauriti = 0;
         $valoreTotale = 0;
 
-        foreach ($prodotti as $prodotto) {
+        foreach ($allProdotti as $prodotto) {
             $quantita = $prodotto->getQuantita() ?? 0;
             $prezzo = (float) ($prodotto->getPrezzo() ?? 0);
             $valoreTotale += $quantita * $prezzo;
@@ -36,6 +38,30 @@ class MagazzinoController extends AbstractController
                 $disponibili++;
             }
         }
+
+        $prodotti = array_values(array_filter($allProdotti, static function ($prodotto) use ($q, $stato) {
+            $quantita = $prodotto->getQuantita() ?? 0;
+
+            if ($stato === 'disponibili' && $quantita < 10) {
+                return false;
+            }
+            if ($stato === 'scorta_bassa' && ($quantita === 0 || $quantita >= 10)) {
+                return false;
+            }
+            if ($stato === 'esauriti' && $quantita !== 0) {
+                return false;
+            }
+
+            if ($q !== '') {
+                $needle = mb_strtolower($q);
+                $nome = mb_strtolower((string) ($prodotto->getNome() ?? ''));
+                $sku = mb_strtolower((string) ($prodotto->getSku() ?? ''));
+
+                return str_contains($nome, $needle) || str_contains($sku, $needle);
+            }
+
+            return true;
+        }));
 
         return $this->render('magazzino/index.html.twig', [
             'prodotti' => $prodotti,
